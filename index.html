@@ -194,16 +194,26 @@ select:focus-visible,
 #place-list::-webkit-scrollbar-thumb { background: var(--gray-200); border-radius: 2px; }
 
 .place-item {
-  padding: 12px 16px; border-bottom: 1px solid var(--gray-100);
-  cursor: pointer; transition: background .12s; display: flex; gap: 10px; align-items: flex-start;
+  border-bottom: 1px solid var(--gray-100);
+  cursor: pointer; transition: background .12s;
 }
 .place-item:hover { background: var(--gray-50); }
 .place-item.selected { background: var(--green-l); }
-button.place-item {
-  width: 100%;
-  text-align: left;
-  font: inherit;
-  color: inherit;
+.place-item-btn {
+  padding: 12px 16px 6px; display: flex; gap: 10px; align-items: flex-start;
+  width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: none; cursor: pointer;
+}
+.place-item-footer {
+  padding: 0 16px 10px 62px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.place-addr-text {
+  font-size: 12px; color: var(--gray-400); flex: 1;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+}
+.place-naver-link {
+  font-size: 11px; font-weight: 700; color: var(--green);
+  text-decoration: underline; white-space: nowrap; flex-shrink: 0;
 }
 .place-item .place-icon {
   width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
@@ -457,7 +467,8 @@ button.place-item {
   #admin-filter,
   #list-header { display: none !important; }
   #place-list { flex: 1; min-height: 0; overflow-y: auto; }
-  .place-item { padding: 10px 12px; gap: 10px; }
+  .place-item-btn { padding: 10px 12px 4px; gap: 10px; }
+  .place-item-footer { padding: 0 12px 8px 54px; }
   .place-item .place-icon { width: 32px; height: 32px; font-size: 15px; margin-top: 0; }
   .place-item .place-name-row { margin-bottom: 3px; }
   .place-item .place-name { font-size: 14px; }
@@ -543,7 +554,7 @@ button.place-item {
           <button class="filter-chip" id="chip-ramp" type="button" aria-pressed="false" onclick="setFilter('ramp')">경사로</button>
           <button class="filter-chip" id="chip-braille" type="button" aria-pressed="false" onclick="setFilter('braille')">점자메뉴판</button>
           <button class="filter-chip" id="chip-both" type="button" aria-pressed="false" onclick="setFilter('both')">2개 이상 해당</button>
-          <button class="filter-chip" id="chip-access" type="button" aria-pressed="false" onclick="setFilter('access')">😊 접근성 좋은 상점</button>
+          <button class="filter-chip" id="chip-access" type="button" aria-pressed="false" onclick="setFilter('access')"><span aria-hidden="true">😊</span> 접근성 좋은 상점</button>
         </div>
       </div>
 
@@ -604,7 +615,7 @@ button.place-item {
       <button id="my-location-btn" type="button" onclick="moveToMyLocation()">내 위치</button>
 
       <!-- 공개용 배너 -->
-      <div id="public-banner" class="show">♿ 배리어프리 가게를 찾아보세요</div>
+      <div id="public-banner" class="show"><span aria-hidden="true">♿</span> 배리어프리 가게를 찾아보세요</div>
 
       <!-- 지도 범례 -->
       <!-- 관리자 통계 -->
@@ -703,11 +714,14 @@ function updateFilterCounts() {
     both:    base.filter(p => [p.hasRamp, p.hasBraille, p.hasAccess].filter(Boolean).length >= 2).length,
     access:  base.filter(p => p.hasAccess).length,
   };
-  const labels = { all:'전체', ramp:'경사로', braille:'점자메뉴판', both:'2개 이상 해당', access:'😊 접근성 좋은 상점' };
   const ids = { all:'chip-all', ramp:'chip-ramp', braille:'chip-braille', both:'chip-both', access:'chip-access' };
+  const htmlLabels = {
+    all: '전체', ramp: '경사로', braille: '점자메뉴판', both: '2개 이상 해당',
+    access: '<span aria-hidden="true">😊</span> 접근성 좋은 상점'
+  };
   Object.keys(counts).forEach(k => {
     const el = document.getElementById(ids[k]);
-    if (el) el.textContent = labels[k] + ' ' + counts[k];
+    if (el) el.innerHTML = htmlLabels[k] + ' ' + counts[k];
   });
 }
 
@@ -1225,31 +1239,38 @@ function renderList() {
     const emoji = getEmoji(p.type);
     const bg    = getBg(p.hasRamp, p.hasBraille, p.hasAccess);
     const badges = [
-      p.hasRamp    ? '<span class="badge badge-ramp">♿ 경사로</span>' : '',
-      p.hasBraille ? '<span class="badge badge-braille">⠿ 점자메뉴판</span>' : '',
-      p.hasAccess  ? '<span class="badge badge-access">😊 접근성 우수</span>' : '',
+      p.hasRamp    ? '<span class="badge badge-ramp"><span aria-hidden="true">♿</span> 경사로</span>' : '',
+      p.hasBraille ? '<span class="badge badge-braille"><span aria-hidden="true">⠿</span> 점자메뉴판</span>' : '',
+      p.hasAccess  ? '<span class="badge badge-access"><span aria-hidden="true">😊</span> 접근성 우수</span>' : '',
       currentMode === 'admin' ? getStatusBadge(p.status) : '',
     ].filter(Boolean).join('');
     const name = escapeHtml(p.name);
     const type = escapeHtml(p.type);
     const region = escapeHtml(p.region);
-    const memoHtml = p.memo ? `<div class="place-memo">💬 ${escapeHtml(p.memo)}</div>` : '';
+    const memoHtml = p.memo ? `<div class="place-memo"><span aria-hidden="true">💬</span> ${escapeHtml(p.memo)}</div>` : '';
     const ariaLabel = escapeHtml(`${p.name}, ${p.type || '업종 정보 없음'}, ${p.address || '주소 정보 없음'}, ${featureText(p)}${p.memo ? ', 안내: ' + p.memo : ''}. 선택하면 지도에서 위치를 확인합니다.`);
+    const mapQuery = encodeURIComponent(buildExternalMapSearchQuery(p));
+    const naverUrl = `https://map.naver.com/p/search/${mapQuery}`;
 
     return `
-      <button type="button" class="place-item ${selectedId === p.id ? 'selected' : ''}"
-           role="listitem" aria-label="${ariaLabel}" onclick="selectPlace(${p.id})">
-        <div class="place-icon" style="background:${bg}" aria-hidden="true">${emoji}</div>
-        <div class="place-info">
-          <div class="place-name-row">
-            <span class="place-name">${name}</span>
-            ${p.type ? `<span class="place-type">· ${type}</span>` : ''}
+      <div class="place-item ${selectedId === p.id ? 'selected' : ''}" role="listitem">
+        <button type="button" class="place-item-btn" aria-label="${ariaLabel}" onclick="selectPlace(${p.id})">
+          <div class="place-icon" style="background:${bg}" aria-hidden="true">${emoji}</div>
+          <div class="place-info">
+            <div class="place-name-row">
+              <span class="place-name">${name}</span>
+              ${p.type ? `<span class="place-type">· ${type}</span>` : ''}
+            </div>
+            ${isAllRegion && p.region ? `<div class="place-region">${region}</div>` : ''}
+            <div class="place-badges">${badges}</div>
+            ${memoHtml}
           </div>
-          ${isAllRegion && p.region ? `<div class="place-region">${region}</div>` : ''}
-          <div class="place-badges">${badges}</div>
-          ${memoHtml}
+        </button>
+        <div class="place-item-footer">
+          ${p.address ? `<span class="place-addr-text">${escapeHtml(p.address)}</span>` : ''}
+          <a class="place-naver-link" href="${naverUrl}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(p.name)} 네이버지도에서 보기">네이버지도</a>
         </div>
-      </button>`;
+      </div>`;
   }).join('');
 }
 
@@ -1264,10 +1285,10 @@ function featureText(p) {
 
 function getStatusBadge(status) {
   if (!status) return '';
-  if (status === '공개 가능')        return '<span class="badge" style="background:#DCFCE7;color:#166534">✅ 공개</span>';
-  if (status === '확인 필요')        return '<span class="badge badge-need">⚠️ 확인필요</span>';
-  if (status.includes('비공개'))     return '<span class="badge badge-closed">🚫 비공개</span>';
-  if (status.includes('제작 검토'))  return '<span class="badge badge-review">📋 검토중</span>';
+  if (status === '공개 가능')        return '<span class="badge" style="background:#DCFCE7;color:#166534"><span aria-hidden="true">✅</span> 공개</span>';
+  if (status === '확인 필요')        return '<span class="badge badge-need"><span aria-hidden="true">⚠️</span> 확인필요</span>';
+  if (status.includes('비공개'))     return '<span class="badge badge-closed"><span aria-hidden="true">🚫</span> 비공개</span>';
+  if (status.includes('제작 검토'))  return '<span class="badge badge-review"><span aria-hidden="true">📋</span> 검토중</span>';
   return `<span class="badge badge-status">${escapeHtml(status)}</span>`;
 }
 
