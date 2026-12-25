@@ -222,16 +222,7 @@ a:focus-visible,
 .place-item .place-name { font-size: 16px; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; min-width: 0; }
 .place-item .place-type { font-size: 12px; color: var(--gray-400); font-weight: 500; flex-shrink: 0; }
 .place-item .place-region { font-size: 13px; color: var(--gray-400); margin-bottom: 5px; }
-.place-item .place-badges { display: flex; gap: 4px; flex-wrap: wrap; }
 .place-item .place-memo { font-size: 12px; color: var(--green-d); margin-top: 5px; line-height: 1.4; }
-.badge {
-  padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600;
-}
-.badge-ramp    { background: var(--green-l); color: var(--green-d); }
-.badge-braille { background: var(--blue-l);  color: #1F57A6; }
-.badge-qr      { background: #F3E8FF; color: #5B21B6; }
-.badge-access  { background: var(--yellow-l); color: #7A5600; }
-.badge-region  { background: var(--gray-100); color: var(--gray-600); }
 
 /* 이용 편의 배지 */
 .conv-list { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
@@ -241,6 +232,9 @@ a:focus-visible,
   background: #FFF9DB; border: 1px solid #F3DF8A; color: #5C4300;
   font-size: 12px; font-weight: 700; line-height: 1.35; white-space: nowrap;
 }
+.conv.conv-ramp    { background: var(--green-l); border-color: #B5DDCB; color: var(--green-d); }
+.conv.conv-braille { background: var(--blue-l);  border-color: #BDD4F5; color: #1F57A6; }
+.conv.conv-qr      { background: #F3E8FF; border-color: #DCC7F7; color: #5B21B6; }
 .conv svg { width: 17px; height: 17px; flex-shrink: 0; }
 
 /* 빈 상태 */
@@ -342,24 +336,6 @@ a:focus-visible,
   word-break: keep-all;
   overflow-wrap: break-word;
 }
-.place-info-window .iw-badges {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-  margin-top: 8px;
-}
-.place-info-window .iw-badge i { font-style: normal; }
-.place-info-window .iw-badge {
-  padding: 2px 8px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.place-info-window .iw-badge-ramp    { background: var(--green-l); color: var(--green-d); }
-.place-info-window .iw-badge-braille { background: var(--blue-l);  color: #1F57A6; }
-.place-info-window .iw-badge-qr      { background: #F3E8FF; color: #5B21B6; }
-.place-info-window .iw-badge-access  { background: var(--yellow-l); color: #7A5600; }
 .place-info-window .map-open-link {
   display: block;
   margin-top: 10px;
@@ -404,7 +380,6 @@ a:focus-visible,
   .place-item-btn { padding: 12px 12px 4px; }
   .place-item-footer { padding: 0 12px 8px 58px; }
   .place-naver-link { font-size: 13px; padding: 10px 0; }
-  .badge { font-size: 12px; }
   #map-footer { position: static; }
   #public-banner, #panel-toggle { display: none !important; }
   #my-location-btn { top: 10px; left: 10px; min-height: 40px; }
@@ -542,12 +517,16 @@ let geocodeCache = loadGeocodeCache();
 
 // 편의시설: 화면·검색·읽어 주기가 모두 이 목록을 씁니다.
 const FEATURES = [
-  { key: 'hasRamp',    cls: 'ramp',    icon: '♿', label: '경사로' },
-  { key: 'hasBraille', cls: 'braille', icon: '⠿', label: '점자메뉴판' },
-  { key: 'hasQr',      cls: 'qr',      icon: '🔳', label: 'QR 메뉴' },
-  { key: 'hasAccess',  cls: 'access',  icon: '😊', label: '접근성 좋은 상점' },
+  { key: 'hasRamp',    cls: 'ramp',    icon: '<path fill="currentColor" d="M2 22l20-7v7Z"/><g transform="translate(0 1.4) rotate(-19 6 15)"><circle cx="11" cy="3" r="2" fill="currentColor" stroke="none"/><path d="M3 9l3-2h2.5L6 11h6l3 6M2.6 13a4 4 0 1 0 7.2 1"/></g>', label: '경사로' },
+  { key: 'hasBraille', cls: 'braille', icon: '<circle cx="8.5" cy="5" r="2.1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="12" r="2.1" fill="currentColor" stroke="none"/><circle cx="8.5" cy="19" r="2.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="5" r="2.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12" r="2.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="19" r="2.1" fill="currentColor" stroke="none"/>', label: '점자메뉴판' },
+  { key: 'hasQr',      cls: 'qr',      icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v2M14 21h2M20 20h1v1"/>', label: 'QR 메뉴' },
+  // 배지로는 보이지 않고, 모아 보기 버튼과 검색에만 씁니다. (이유는 이용 편의 배지가 알려 줍니다)
+  { key: 'hasAccess',  cls: 'access',  label: '접근성 좋은 상점' },
 ];
+// 목록과 안내창의 배지는 모두 같은 모양의 선 그림을 씁니다. 그림은 화면 읽기에서 읽지 않습니다.
+const badgeIcon = shapes => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${shapes}</svg>`;
 const featuresOf = p => FEATURES.filter(f => p[f.key]);
+const badgeFeaturesOf = p => featuresOf(p).filter(f => f.icon);
 // 점자메뉴판과 QR 메뉴는 함께 보급하므로 「2개 이상」에서는 하나로 셉니다.
 const kindCount = p => [p.hasRamp, p.hasBraille || p.hasQr, p.hasAccess].filter(Boolean).length;
 const FILTERS = {
@@ -585,7 +564,7 @@ function parseConveniences(value) {
 function convenienceBadges(p, separator) {
   return p.conveniences.map(name => {
     const icon = CONVENIENCE_ICONS[name];
-    return `<span class="conv">${icon ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icon}</svg>` : ''}${escapeHtml(name)}</span>`;
+    return `<span class="conv">${icon ? badgeIcon(icon) : ''}${escapeHtml(name)}</span>`;
   }).join(separator);
 }
 
@@ -827,8 +806,8 @@ function createPinImage(color) {
 
 function openPlaceInfo(place, position) {
   closeActiveInfoWindow();
-  const badgeHtml = featuresOf(place)
-    .map(f => `<span class="iw-badge iw-badge-${f.cls}"><i aria-hidden="true">${f.icon}</i> ${f.label}</span>`).join('');
+  const badgeHtml = badgeFeaturesOf(place)
+    .map(f => `<span class="conv conv-${f.cls}">${badgeIcon(f.icon)}${f.label}</span>`).join(' ');
   const mapQuery = encodeURIComponent(buildExternalMapSearchQuery(place));
   const naverUrl = `https://map.naver.com/p/search/${mapQuery}`;
   const naverLabel = escapeHtml(`${place.name}, 네이버지도에서 보기, 새 창`);
@@ -840,8 +819,7 @@ function openPlaceInfo(place, position) {
         <strong>${escapeHtml(place.name)}</strong>
         <span>${escapeHtml(place.type || '')}</span>
         <span>${escapeHtml(place.address || '')}</span>
-        ${badgeHtml ? `<div class="iw-badges">${badgeHtml}</div>` : ''}
-        ${place.conveniences.length ? `<div class="conv-list">${convenienceBadges(place, ' ')}</div>` : ''}
+        ${badgeHtml || place.conveniences.length ? `<div class="conv-list">${badgeHtml} ${convenienceBadges(place, ' ')}</div>` : ''}
         <a class="map-open-link" href="${naverUrl}" target="_blank" rel="noopener noreferrer" aria-label="${naverLabel}">네이버지도에서 보기</a>
       </div>`
   });
@@ -1076,12 +1054,12 @@ function renderList() {
     const emoji = getEmoji(p.type);
     const bg    = getBg(p.hasRamp, p.hasBraille || p.hasQr, p.hasAccess);
     const comma = '<span class="sr-only">, </span>';
-    const badges = featuresOf(p)
-      .map(f => `<span class="badge badge-${f.cls}"><span aria-hidden="true">${f.icon}</span> ${f.label}</span>`).join(comma);
+    const badges = badgeFeaturesOf(p)
+      .map(f => `<span class="conv conv-${f.cls}">${badgeIcon(f.icon)}${f.label}</span>`).join(comma);
     const name = escapeHtml(p.name);
     const type = escapeHtml(p.type);
     const region = escapeHtml(p.region);
-    const memoHtml = p.memo ? `${comma}<div class="place-memo"><span aria-hidden="true">💬</span><span class="sr-only">안내: </span> ${escapeHtml(p.memo)}</div>` : '';
+    const memoHtml = p.memo ? `${comma}<div class="place-memo"><span class="sr-only">안내: </span>${escapeHtml(p.memo)}</div>` : '';
     const mapQuery = encodeURIComponent(buildExternalMapSearchQuery(p));
     const naverUrl = `https://map.naver.com/p/search/${mapQuery}`;
 
@@ -1095,8 +1073,7 @@ function renderList() {
               ${p.type ? `${comma}<span class="place-type"><span aria-hidden="true">· </span>${type}</span>` : ''}
             </div>
             ${isAllRegion && p.region ? `${comma}<div class="place-region">${region}</div>` : ''}
-            ${badges ? `${comma}<div class="place-badges">${badges}</div>` : ''}
-            ${p.conveniences.length ? `${comma}<div class="conv-list">${convenienceBadges(p, comma)}</div>` : ''}
+            ${badges || p.conveniences.length ? `${comma}<div class="conv-list">${[badges, convenienceBadges(p, comma)].filter(Boolean).join(comma)}</div>` : ''}
             ${memoHtml}
           </div>
         </button>
